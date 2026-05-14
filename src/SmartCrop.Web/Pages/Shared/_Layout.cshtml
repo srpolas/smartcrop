@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SmartCrop</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (CDN for rapid prototyping/premium design) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Cropper.js for Manual Crop Adjustments -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"/>
+    
+    <!-- Custom CSS Base -->
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+    <nav class="glass-panel shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="window.location.href='/Upload'">
+                        <div class="bg-gradient-to-br from-brand-500 to-brand-700 text-white rounded-lg p-2 shadow-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </div>
+                        <span class="font-bold text-xl tracking-tight text-slate-900">SmartCrop</span>
+                    </div>
+                    <div class="hidden sm:ml-8 sm:flex sm:space-x-8">
+                        <a href="/" class="inline-flex items-center px-1 pt-1 border-b-2 @(ViewContext.RouteData.Values["page"]?.ToString() == "/Index" ? "border-brand-500 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300") text-sm font-medium transition-colors duration-200">
+                            Home
+                        </a>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a href="/Upload" class="inline-flex items-center px-1 pt-1 border-b-2 @(ViewContext.RouteData.Values["page"]?.ToString() == "/Upload" ? "border-brand-500 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300") text-sm font-medium transition-colors duration-200">
+                                Single Upload
+                            </a>
+                            <a href="/BatchUpload" class="inline-flex items-center px-1 pt-1 border-b-2 @(ViewContext.RouteData.Values["page"]?.ToString() == "/BatchUpload" ? "border-brand-500 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300") text-sm font-medium transition-colors duration-200">
+                                Batch Upload
+                            </a>
+                            <a href="/Resizer" class="inline-flex items-center px-1 pt-1 border-b-2 @(ViewContext.RouteData.Values["page"]?.ToString() == "/Resizer" ? "border-brand-500 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300") text-sm font-medium transition-colors duration-200">
+                                File Resizer
+                            </a>
+                            <a href="/History" class="inline-flex items-center px-1 pt-1 border-b-2 @(ViewContext.RouteData.Values["page"]?.ToString() == "/History" ? "border-brand-500 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300") text-sm font-medium transition-colors duration-200">
+                                Batch History
+                            </a>
+                            <a href="/Logout" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 text-sm font-medium transition-colors duration-200">
+                                Logout (@User.Identity.Name)
+                            </a>
+                        }
+                        else
+                        {
+                            <a href="/Login" class="inline-flex items-center px-1 pt-1 border-b-2 @(ViewContext.RouteData.Values["page"]?.ToString() == "/Login" ? "border-brand-500 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300") text-sm font-medium transition-colors duration-200">
+                                Login
+                            </a>
+                            <a href="/Register" class="inline-flex items-center px-1 pt-1 border-b-2 @(ViewContext.RouteData.Values["page"]?.ToString() == "/Register" ? "border-brand-500 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300") text-sm font-medium transition-colors duration-200">
+                                Register
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        @RenderBody()
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-8 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-slate-500">
+            &copy; 2026 SmartCrop v3.0.0. AI-Powered ID Card Prep. Built by <a href="https://www.facebook.com/srpolas.bd" target="_blank" class="text-brand-600 hover:text-brand-700 font-medium transition-colors">MD. Shahinur Rahman Polas</a>.
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

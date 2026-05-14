@@ -1,0 +1,98 @@
+@page
+@model SmartCrop.Web.Pages.HistoryModel
+@{
+    ViewData["Title"] = "Batch History";
+}
+
+<div class="max-w-6xl mx-auto mt-6">
+    <div class="sm:flex sm:items-center sm:justify-between mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">Processing History</h1>
+            <p class="text-sm text-slate-500 mt-1">Showing recent @Model.Photos.Count out of @Model.TotalCount total records.</p>
+        </div>
+        <div class="mt-4 sm:mt-0">
+            <a href="/Upload" class="inline-flex items-center justify-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-brand-600 hover:bg-brand-700 focus:outline-none">
+                Process New Photo
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white shadow-sm ring-1 ring-slate-200 sm:rounded-lg overflow-hidden">
+        <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50">
+                <tr>
+                    <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-slate-900 sm:pl-6">Result</th>
+                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-slate-900">Original File</th>
+                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-slate-900">Student ID</th>
+                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-slate-900">Status</th>
+                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-slate-900">Date Processed</th>
+                    <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                        <span class="sr-only">Actions</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white">
+                @if (Model.Photos.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="px-3 py-10 text-center text-sm text-slate-500">
+                            No photos processed yet.
+                        </td>
+                    </tr>
+                }
+                @foreach (var photo in Model.Photos)
+                {
+                    <tr>
+                        <td class="whitespace-nowrap py-4 pl-4 pr-3 sm:pl-6 text-sm">
+                            @if (photo.ThumbnailUrl != null)
+                            {
+                                <div class="h-12 w-12 rounded-sm overflow-hidden border border-slate-200 bg-slate-100 flex-shrink-0">
+                                    <img src="@photo.ThumbnailUrl" alt="Thumbnail" class="h-full w-full object-cover">
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="h-12 w-12 rounded-sm border border-slate-200 bg-slate-100 flex items-center justify-center text-slate-400">
+                                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                                </div>
+                            }
+                        </td>
+                        <td class="whitespace-nowrap px-3 py-4 text-sm text-slate-900 font-medium truncate max-w-[200px]" title="@photo.OriginalFileName">
+                            @photo.OriginalFileName
+                        </td>
+                        <td class="whitespace-nowrap px-3 py-4 text-sm text-slate-500">
+                            @(string.IsNullOrEmpty(photo.StudentId) ? "—" : photo.StudentId)
+                        </td>
+                        <td class="whitespace-nowrap px-3 py-4 text-sm">
+                            @if (photo.StatusLabel == "EyeDetected")
+                            {
+                                <span class="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">Auto/Perfect</span>
+                            }
+                            else if (photo.StatusLabel == "FaceOnly")
+                            {
+                                <span class="inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">Auto/Face Center</span>
+                            }
+                            else
+                            {
+                                <span class="inline-flex items-center rounded-md bg-red-50 px-2 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/10">Manual Review</span>
+                            }
+                        </td>
+                        <td class="whitespace-nowrap px-3 py-4 text-sm text-slate-500">
+                            @(photo.ProcessedAt?.ToLocalTime().ToString("MMM dd, yyyy HH:mm") ?? "—")
+                        </td>
+                        <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6 cursor-default">
+                            <a href="/Preview?id=@photo.Id" class="text-brand-600 hover:text-brand-900 mr-4">Preview &amp; Adjust</a>
+                            
+                            @if (photo.DownloadUrl != null)
+                            {
+                                <a href="@photo.DownloadUrl" class="text-slate-500 hover:text-slate-700">
+                                    <svg class="h-5 w-5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
